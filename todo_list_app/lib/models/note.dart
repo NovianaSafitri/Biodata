@@ -1,30 +1,58 @@
 // lib/models/note.dart
-import 'package:uuid/uuid.dart';
 
-const uuid = Uuid();
+import 'dart:convert';
 
-class Note {
-  final String id;
-  String title;
-  bool isCompleted;
+// Enum untuk Kategori
+enum Category {
+  makanan,
+  minuman,
+  elektronik,
+  lainnya,
+}
 
-  Note({
-    required this.title,
-    this.isCompleted = false,
-  }) : id = uuid.v4();
+// Map untuk mengubah enum ke String yang lebih mudah dibaca
+const Map<Category, String> categoryNames = {
+  Category.makanan: 'Makanan',
+  Category.minuman: 'Minuman',
+  Category.elektronik: 'Elektronik',
+  Category.lainnya: 'Lainnya',
+};
 
-  // Konversi dari Map (untuk SharedPreferences)
-  Note.fromMap(Map<String, dynamic> map)
-      : id = map['id'] as String,
-        title = map['title'] as String,
-        isCompleted = map['isCompleted'] as bool;
+class ShoppingItem {
+  String id;
+  String name;
+  int quantity;
+  Category category;
+  bool isPurchased;
 
-  // Konversi ke Map (untuk SharedPreferences)
-  Map<String, dynamic> toMap() {
+  ShoppingItem({
+    required this.id,
+    required this.name,
+    this.quantity = 1,
+    this.category = Category.lainnya,
+    this.isPurchased = false,
+  });
+
+  factory ShoppingItem.fromJson(Map<String, dynamic> json) {
+    return ShoppingItem(
+      id: json['id'],
+      name: json['name'],
+      quantity: json['quantity'],
+      category: Category.values.firstWhere(
+        (e) => e.toString() == 'Category.${json['category']}',
+        orElse: () => Category.lainnya,
+      ),
+      isPurchased: json['isPurchased'] ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'title': title,
-      'isCompleted': isCompleted,
+      'name': name,
+      'quantity': quantity,
+      'category': category.toString().split('.').last,
+      'isPurchased': isPurchased,
     };
   }
 }
